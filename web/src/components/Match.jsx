@@ -24,6 +24,7 @@ export function Feed({ balls, summary }) {
     <>
       {summary && (
         <section className="card" aria-label="Innings summary">
+          <p className="muted">Last completed innings: {summary.battingTeam}</p>
           <h2>{summary.headline}</h2>
           <ul>{summary.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
         </section>
