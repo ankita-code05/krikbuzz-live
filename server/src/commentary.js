@@ -46,7 +46,7 @@ export function createCommentary(db) {
       return ai ? { commentary: ai, commentarySource: 'ai' } : { commentary: templateLine(b), commentarySource: 'template' };
     },
     // Background job: writes lines for the whole script in small batches.
-    async prefill(script, { pauseMs = 15000, signal } = {}) {
+    async prefill(script, { pauseMs = 25000, signal } = {}) {
       if (!llmEnabled()) return;
       let failures = 0;
       let todo = script.filter((b) => !cache.has(factKey(b)));
@@ -59,7 +59,8 @@ export function createCommentary(db) {
           const lines = parseJson(out);
           if (!Array.isArray(lines) || lines.length !== batch.length) throw new Error('bad batch');
           for (let i = 0; i < batch.length; i++) {
-            const line = isGrounded(lines[i], batch[i]) ? lines[i].trim() : templateLine(batch[i]);
+            if (!isGrounded(lines[i], batch[i])) continue; // keeps the template line
+            const line = lines[i].trim();
             const key = factKey(batch[i]);
             cache.set(key, line);
             await db.query('INSERT INTO commentary_cache(key, line) VALUES($1,$2) ON CONFLICT DO NOTHING', [key, line]);

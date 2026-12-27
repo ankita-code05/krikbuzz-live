@@ -34,7 +34,7 @@ export async function createApp({ databaseUrl, jwtSecret, tickMs = 2500, adminEm
 
   const chatLimit = createLimiter(5, 10000);
   const askLimit = createLimiter(10, 60000);
-  const loginLimit = createLimiter(20, 60000);
+  const loginLimit = createLimiter(120, 60000);
   const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
   const throttleLogin = (req, _res, next) => next(loginLimit(req.ip) ? undefined : new HttpError(429, 'Too many attempts. Wait a minute.'));
   const onlyDemo = (req, _res, next) => next(req.params.id === MATCH_ID ? undefined : new HttpError(404, 'Match not found.'));
