@@ -2,6 +2,29 @@
 
 A real-time cricket match centre with a looping simulated T20, predictions, fan chat and grounded AI.
 
+## Test login
+Fan: `demo@krikbuzz.test` / `demo-fan-2026` (a throwaway demo account).
+Admin credentials are not published; they are set through environment variables.
+
+## Feature status
+| Feature | Status |
+|---|---|
+| Auth and roles, live feed, replay, predictions, leaderboard, chat rate limit | Done, covered by automated tests |
+| 50 clients on the live link | Tested: 10 balls, none missed, 135 ms worst spread |
+| AI commentary and innings summary | Done, seen working on the live link |
+| AI moderation and "Ask the match" | Done, tested with a stand-in provider and local rules |
+| Offline scorecard (PWA) | Done, tested locally |
+| Voice questions | Built, not tested |
+| Keyboard and screen reader support | Basics built, not fully tested |
+| Redis scaling, push notifications | Not built |
+
+## AI usage log
+| Work | Who |
+|---|---|
+| Design, application code, tests and documentation | Written by Claude (Anthropic AI) from the problem statement |
+| Accounts, local setup, GitHub push, Render deployment, live load test | Me, following Claude's instructions |
+| AI inside the product | Groq (Gemini optional) for commentary, summaries, moderation and question intent |
+
 ## Run locally
 Needs Node 20+ and Postgres (a free Neon database works).
 
@@ -28,6 +51,8 @@ Without `TEST_DATABASE_URL` the contract tests are skipped.
 Render's free service sleeps when idle; open the site shortly before a demo or use a paid instance.
 
 ## Architecture
+See [ARCHITECTURE.md](ARCHITECTURE.md).
+
     simulator -> match (single write queue) -> Postgres
                       |-> WebSocket hub -> every fan
     commentary job -> LLM -> commentary_cache (read synchronously for each ball)
